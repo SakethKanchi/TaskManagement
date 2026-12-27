@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import prisma from "@/app/utils/connect";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
@@ -7,7 +8,7 @@ export async function POST(req: Request) {
         const { userId } = auth();
 
         if (!userId) {
-            return NextResponse.json({ error: "Unauthorized", status: 401 });
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const { title, description, date, completed, important } = await req.json();
@@ -15,15 +16,13 @@ export async function POST(req: Request) {
         if (!title || !description || !date) {
             return NextResponse.json({
                 error: "Missing required fields",
-                status: 400,
-            });
+            }, { status: 400 });
         }
 
         if (title.length < 3) {
             return NextResponse.json({
                 error: "Title must be at least 3 characters long",
-                status: 400,
-            });
+            }, { status: 400 });
         }
 
         const task = await prisma.task.create({
@@ -40,7 +39,7 @@ export async function POST(req: Request) {
         return NextResponse.json(task);
     } catch (error) {
         console.log("ERROR CREATING TASK: ", error);
-        return NextResponse.json({ error: "Error creating task", status: 500 });
+        return NextResponse.json({ error: "Error creating task" }, { status: 500 });
     }
 }
 
@@ -49,7 +48,7 @@ export async function GET(req: Request) {
         const { userId } = auth();
 
         if (!userId) {
-            return NextResponse.json({ error: "Unauthorized", status: 401 });
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const tasks = await prisma.task.findMany({
@@ -61,30 +60,35 @@ export async function GET(req: Request) {
         return NextResponse.json(tasks);
     } catch (error) {
         console.log("ERROR GETTING TASKS: ", error);
-        return NextResponse.json({ error: "Error updating task", status: 500 });
+        return NextResponse.json({ error: "Error fetching tasks" }, { status: 500 });
     }
 }
 
 export async function PUT(req: Request) {
     try {
         const { userId } = auth();
-        const { isCompleted, id } = await req.json();
 
         if (!userId) {
-            return NextResponse.json({ error: "Unauthorized", status: 401 });
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        const { isCompleted, id } = await req.json();
+        if (typeof id !== "string" || !id || typeof isCompleted !== "boolean") {
+            return NextResponse.json({ error: "Invalid task update" }, { status: 400 });
         }
 
         const task = await prisma.task.update({
-            where: {
-                id,
-            },
+            where: { id, userId },
             data: {
                 isCompleted,
             },
         });
         return NextResponse.json(task);
     } catch (error) {
-        console.log("ERROR UPDATING TASK: ", error);
-        return NextResponse.json({ error: "Error deleting task", status: 500 });
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            return NextResponse.json({ error: "Task not found" }, { status: 404 });
+        }
+        console.error("Error mutating task");
+        return NextResponse.json({ error: "Error updating task" }, { status: 500 });
     }
 }
