@@ -35,7 +35,7 @@ export const GlobalProvider = ({ children }) => {
     const allTasks = async () => {
         setIsLoading(true);
         try {
-            const res = await axios.get("https://task-management-sigma-seven.vercel.app/api/tasks");
+            const res = await axios.get("/api/tasks");
 
             const sorted = res.data.sort((a, b) => {
                 let res = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -43,16 +43,17 @@ export const GlobalProvider = ({ children }) => {
             })
             setTasks(sorted);
 
-            setIsLoading(false)
         } catch (error) {
             console.log(error);
+        } finally {
+            setIsLoading(false);
         }
     };
 
 
     const deleteTask = async (id) => {
         try {
-            const res = await axios.delete(`https://task-management-sigma-seven.vercel.app/api/tasks/${id}`);
+            await axios.delete(`/api/tasks/${id}`);
             toast.success("Task deleted successfully");
 
             allTasks();
@@ -64,7 +65,7 @@ export const GlobalProvider = ({ children }) => {
 
     const updateTask = async (task) => {
         try {
-            const res = await axios.put(`https://task-management-sigma-seven.vercel.app/api/tasks`, task);
+            await axios.put(`/api/tasks`, task);
 
             toast.success("Task updated successfully");
 

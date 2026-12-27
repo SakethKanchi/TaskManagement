@@ -50,20 +50,13 @@ function CreateContent() {
     };
 
     try {
-      const res = await axios.post("https://task-management-sigma-seven.vercel.app/api/tasks", task);
-
-      if (res.data.error) {
-        toast.error(res.data.error);
-      }
-
-      if (!res.data.error) {
-        toast.success("Task created successfully.");
-        allTasks();
-        closeModal();
-      }
+      await axios.post("/api/tasks", task);
+      toast.success("Task created successfully.");
+      allTasks();
+      closeModal();
     } catch (error) {
-      toast.error("Something went wrong.");
-      console.log(error);
+      const message = axios.isAxiosError(error) ? error.response?.data?.error : undefined;
+      toast.error(message ?? "Something went wrong.");
     }
   };
 

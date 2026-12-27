@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+<img src="docs/banner.webp" alt="Task Management banner">
 
-## Getting Started
+# Task Management
 
-First, run the development server:
+A personal task board built with Next.js, Clerk, and MongoDB. Create tasks, assign due dates, and mark work as important or complete.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- Create, complete, and delete tasks.
+- Switch between all, completed, incomplete, and important tasks.
+- Sign in to see your own task list.
+
+## How it works
+
+The app calls its own `/api/tasks` routes. Clerk supplies the signed-in user ID, and Prisma uses that ID to scope MongoDB queries and changes to the task owner.
+
+## Run it
+
+```sh
+npm ci
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `DATABASE_URL` for a MongoDB replica set and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from your Clerk project. Keep `.env` out of Git.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Open `http://localhost:3000`. For a production build, run `npm run build`.
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+- `app/api/tasks/`: task read and write routes.
+- `app/components/` and `app/context/`: board, forms, and client state.
+- `prisma/schema.prisma`: task fields and MongoDB connection.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Limits
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Task lists are private to one account. There are no shared boards or reminders. Local sign-in and task storage require configured Clerk and MongoDB services.
